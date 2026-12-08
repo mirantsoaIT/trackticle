@@ -17,6 +17,7 @@ class ColisEntry {
     required this.departureDate,
     required this.estimatedDate,
     required this.partnerName,
+    this.backgroundImageAsset,
   });
 
   final String id;
@@ -30,11 +31,13 @@ class ColisEntry {
   final String departureDate;
   final String estimatedDate;
   final String partnerName;
+  final String? backgroundImageAsset;
 }
 
 /// Detail page opened when tapping a tracking card on HomePage.
-/// Displays only the parcels for [transitaireName], with a back button
-/// at top-left, search bar, and no bottom navigation bar.
+/// Features a white upper section with centered forwarder info and a dark
+/// expandable bottom envelope containing a fixed search bar, scrollable
+/// parcel cards, and a "Récupérés" action button.
 class ColisPage extends StatefulWidget {
   const ColisPage({
     super.key,
@@ -68,7 +71,6 @@ class _ColisPageState extends State<ColisPage> {
         .where(
           (item) =>
               item.title.toLowerCase().contains(query) ||
-              item.subtitle.toLowerCase().contains(query) ||
               item.referenceId.toLowerCase().contains(query),
         )
         .toList();
@@ -79,117 +81,206 @@ class _ColisPageState extends State<ColisPage> {
     final items = _filteredItems;
 
     return Scaffold(
-      backgroundColor: AppColors.blackGreen,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            // Header bar with top-left back button
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              child: Row(
-                children: [
-                  AppIconButton.back(
-                    onTap: () => Navigator.of(context).pop(),
+      backgroundColor: AppColors.white,
+      body: Stack(
+        children: [
+          // White upper section with top bar & centered forwarder title
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      AppIconButton.back(
+                        onTap: () => Navigator.of(context).pop(),
+                      ),
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: const Icon(
+                          Icons.tune_rounded,
+                          size: 18,
+                          color: AppColors.black,
+                        ),
+                      ),
+                    ],
                   ),
-                  Expanded(
+                ),
+                const SizedBox(height: 52),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    children: [
+                      Text(
+                        widget.transitaireName.toUpperCase(),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bigTitle(
+                          fontSize: 24,
+                          color: AppColors.black,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '${items.length} colis',
+                        style: AppTypography.textBase(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.black.withValues(alpha: 0.62),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Expandable dark bottom envelope inset inside the page
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              child: DraggableScrollableSheet(
+                initialChildSize: 0.64,
+                minChildSize: 0.58,
+                maxChildSize: 0.90,
+                snap: true,
+                builder: (context, scrollController) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.blackGreen,
+                      borderRadius: BorderRadius.circular(36),
+                    ),
                     child: Column(
                       children: [
-                        Text(
-                          widget.transitaireName.toUpperCase(),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bigTitle(
-                            fontSize: 15,
-                            color: AppColors.white,
-                            letterSpacing: 0.8,
+                        // Drag handle
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12, bottom: 10),
+                          child: Container(
+                            width: 44,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: AppColors.white.withValues(alpha: 0.25),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${items.length} colis',
-                          style: AppTypography.textBase(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.greenYellow,
+
+                        // Fixed search bar inside the bottom envelope
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                          child: AppInput.searchBar(
+                            controller: _searchController,
+                            hintText: 'Rechercher un colis ou une référence...',
+                            showClear: _searchQuery.isNotEmpty,
+                            onClear: () => setState(() => _searchQuery = ''),
+                            onChanged: (value) =>
+                                setState(() => _searchQuery = value),
+                          ),
+                        ),
+
+                        // Scrollable parcel cards (drives envelope expansion)
+                        Expanded(
+                          child: items.isEmpty
+                              ? ListView(
+                                  controller: scrollController,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 48,
+                                  ),
+                                  children: [
+                                    Center(
+                                      child: Text(
+                                        'Aucun colis trouvé',
+                                        style: AppTypography.textBase(
+                                          fontSize: 14,
+                                          color: AppColors.grey3
+                                              .withValues(alpha: 0.5),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : ListView.separated(
+                                  controller: scrollController,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    4,
+                                    16,
+                                    16,
+                                  ),
+                                  itemCount: items.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: 12),
+                                  itemBuilder: (context, index) {
+                                    final item = items[index];
+                                    return ColisItemCard(
+                                      title: item.referenceId,
+                                      referenceId: item.referenceId,
+                                      statusLabel: item.statusLabel,
+                                      fromAddress: item.fromAddress,
+                                      toAddress: item.toAddress,
+                                      departureDate: item.departureDate,
+                                      estimatedDate: item.estimatedDate,
+                                      partnerName: item.partnerName,
+                                      backgroundImageAsset:
+                                          item.backgroundImageAsset,
+                                      isExpanded: item.id == _expandedId,
+                                      onTap: () => setState(() {
+                                        _expandedId = _expandedId == item.id
+                                            ? null
+                                            : item.id;
+                                      }),
+                                    );
+                                  },
+                                ),
+                        ),
+
+                        // Bottom "Récupérés" button (taller, without side icons)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+                          child: SizedBox(
+                            width: double.infinity,
+                            height: 58,
+                            child: ElevatedButton(
+                              onPressed: () {},
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.greenYellow,
+                                foregroundColor: AppColors.black,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                              ),
+                              child: Text(
+                                'Récupérés',
+                                style: AppTypography.textBase(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.black,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: AppColors.grey2,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: AppColors.white.withValues(alpha: 0.12),
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.tune_rounded,
-                      size: 18,
-                      color: AppColors.white,
-                    ),
-                  ),
-                ],
+                  );
+                },
               ),
             ),
-
-            // Search bar below header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 12),
-              child: AppInput.searchBar(
-                controller: _searchController,
-                hintText: 'Rechercher un colis ou une référence...',
-                showClear: _searchQuery.isNotEmpty,
-                onClear: () => setState(() => _searchQuery = ''),
-                onChanged: (value) => setState(() => _searchQuery = value),
-              ),
-            ),
-
-            // Scrollable parcels list for this transitaire
-            Expanded(
-              child: items.isEmpty
-                  ? Center(
-                      child: Text(
-                        'Aucun colis trouvé',
-                        style: AppTypography.textBase(
-                          fontSize: 14,
-                          color: AppColors.grey3.withValues(alpha: 0.5),
-                        ),
-                      ),
-                    )
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-                      itemCount: items.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final item = items[index];
-                        return ColisItemCard(
-                          icon: item.icon,
-                          title: item.title,
-                          subtitle: item.subtitle,
-                          referenceId: item.referenceId,
-                          statusLabel: item.statusLabel,
-                          fromAddress: item.fromAddress,
-                          toAddress: item.toAddress,
-                          departureDate: item.departureDate,
-                          estimatedDate: item.estimatedDate,
-                          partnerName: item.partnerName,
-                          isExpanded: item.id == _expandedId,
-                          onTap: () => setState(() {
-                            _expandedId =
-                                _expandedId == item.id ? null : item.id;
-                          }),
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

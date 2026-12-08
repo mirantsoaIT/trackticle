@@ -8,9 +8,7 @@ import '../theme/app_typography.dart';
 class ColisItemCard extends StatelessWidget {
   const ColisItemCard({
     super.key,
-    required this.icon,
     required this.title,
-    required this.subtitle,
     required this.referenceId,
     required this.statusLabel,
     required this.fromAddress,
@@ -23,11 +21,11 @@ class ColisItemCard extends StatelessWidget {
     this.onMessageTap,
     this.onCallTap,
     this.backgroundColor = AppColors.grey2,
+    this.backgroundImageAsset,
+    this.backgroundImageOpacity = 0.22,
   });
 
-  final IconData icon;
   final String title;
-  final String subtitle;
   final String referenceId;
   final String statusLabel;
   final String fromAddress;
@@ -40,6 +38,8 @@ class ColisItemCard extends StatelessWidget {
   final VoidCallback? onMessageTap;
   final VoidCallback? onCallTap;
   final Color backgroundColor;
+  final String? backgroundImageAsset;
+  final double backgroundImageOpacity;
 
   static const Duration _animDuration = Duration(milliseconds: 340);
   static const Curve _animCurve = Curves.easeOutCubic;
@@ -53,91 +53,86 @@ class ColisItemCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(48),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Collapsed header row
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: AppColors.white.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(48),
-                    ),
-                    child: Icon(
-                      icon,
-                      size: 26,
-                      color: AppColors.black,
+        child: Stack(
+          children: [
+            if (backgroundImageAsset != null)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: backgroundImageOpacity,
+                    child: Image.asset(
+                      backgroundImageAsset!,
+                      fit: BoxFit.cover,
                     ),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Collapsed header row
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTypography.textBase(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
+                          style: AppTypography.bigTitle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.white,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.textBase(
-                            fontSize: 12,
-                            color: AppColors.grey3.withValues(alpha: 0.65),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: const BoxDecoration(
+                          color: AppColors.greenYellow,
+                          shape: BoxShape.circle,
+                        ),
+                        child: AnimatedRotation(
+                          turns: isExpanded ? 0.5 : 0.0,
+                          duration: _animDuration,
+                          curve: _animCurve,
+                          child: const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 20,
+                            color: AppColors.black,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  AnimatedRotation(
-                    turns: isExpanded ? 0.5 : 0.0,
+
+                  // Smoothly expanding detail panel
+                  AnimatedSize(
                     duration: _animDuration,
                     curve: _animCurve,
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 24,
-                      color: AppColors.grey3.withValues(alpha: 0.75),
-                    ),
+                    alignment: Alignment.topCenter,
+                    child: isExpanded
+                        ? _ExpandedColisDetails(
+                            referenceId: referenceId,
+                            statusLabel: statusLabel,
+                            fromAddress: fromAddress,
+                            toAddress: toAddress,
+                            departureDate: departureDate,
+                            estimatedDate: estimatedDate,
+                            partnerName: partnerName,
+                            onMessageTap: onMessageTap,
+                            onCallTap: onCallTap,
+                          )
+                        : const SizedBox.shrink(),
                   ),
                 ],
               ),
-
-              // Smoothly expanding detail panel
-              AnimatedSize(
-                duration: _animDuration,
-                curve: _animCurve,
-                alignment: Alignment.topCenter,
-                child: isExpanded
-                    ? _ExpandedColisDetails(
-                        referenceId: referenceId,
-                        statusLabel: statusLabel,
-                        fromAddress: fromAddress,
-                        toAddress: toAddress,
-                        departureDate: departureDate,
-                        estimatedDate: estimatedDate,
-                        partnerName: partnerName,
-                        onMessageTap: onMessageTap,
-                        onCallTap: onCallTap,
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -222,7 +217,7 @@ class _ExpandedColisDetails extends StatelessWidget {
             'Référence colis',
             textAlign: TextAlign.center,
             style: AppTypography.textBase(
-              fontSize: 12,
+              fontSize: 16,
               color: mutedText,
             ),
           ),
@@ -268,19 +263,19 @@ class _ExpandedColisDetails extends StatelessWidget {
             children: [
               Expanded(
                 child: _DetailBlock(
-                  label: 'Date départ',
+                  label: 'Date dépôt Chine',
                   value: departureDate,
                   mutedColor: mutedText,
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: _DetailBlock(
-                  label: 'Arrivée estimée',
-                  value: estimatedDate,
-                  mutedColor: mutedText,
-                ),
-              ),
+              // const SizedBox(width: 16),
+              // Expanded(
+              //   child: _DetailBlock(
+              //     label: 'Arrivée estimée',
+              //     value: estimatedDate,
+              //     mutedColor: mutedText,
+              //   ),
+              // ),
             ],
           ),
           const SizedBox(height: 14),
@@ -314,7 +309,7 @@ class _ExpandedColisDetails extends StatelessWidget {
                     Text(
                       'Transitaire',
                       style: AppTypography.textBase(
-                        fontSize: 11,
+                        fontSize: 14,
                         color: mutedText,
                       ),
                     ),
@@ -369,7 +364,7 @@ class _DetailBlock extends StatelessWidget {
         Text(
           label,
           style: AppTypography.textBase(
-            fontSize: 11,
+            fontSize: 16,
             color: mutedColor,
           ),
         ),
@@ -377,7 +372,7 @@ class _DetailBlock extends StatelessWidget {
         Text(
           value,
           style: AppTypography.textBase(
-            fontSize: 12,
+            fontSize: 14,
             height: 1.4,
             fontWeight: FontWeight.w500,
             color: AppColors.white,

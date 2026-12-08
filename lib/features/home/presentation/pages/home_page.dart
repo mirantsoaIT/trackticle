@@ -66,6 +66,7 @@ class _HomePageState extends State<HomePage> {
           departureDate: '20 Nov. 2026',
           estimatedDate: '04 Déc. 2026',
           partnerName: 'COM MADA',
+          backgroundImageAsset: 'assets/images/bag.png',
         ),
         ColisEntry(
           id: 'col-2',
@@ -79,6 +80,7 @@ class _HomePageState extends State<HomePage> {
           departureDate: '20 Nov. 2026',
           estimatedDate: '02 Déc. 2026',
           partnerName: 'COM MADA',
+          backgroundImageAsset: 'assets/images/trotin.jpg',
         ),
         ColisEntry(
           id: 'col-3',
@@ -92,6 +94,7 @@ class _HomePageState extends State<HomePage> {
           departureDate: '20 Nov. 2026',
           estimatedDate: '06 Déc. 2026',
           partnerName: 'COM MADA',
+          backgroundImageAsset: 'assets/images/bag.png',
         ),
         ColisEntry(
           id: 'col-4',
@@ -105,6 +108,7 @@ class _HomePageState extends State<HomePage> {
           departureDate: '20 Nov. 2026',
           estimatedDate: '08 Déc. 2026',
           partnerName: 'COM MADA',
+          backgroundImageAsset: 'assets/images/trotin.jpg',
         ),
       ],
     ),
@@ -128,6 +132,7 @@ class _HomePageState extends State<HomePage> {
           departureDate: '20 Nov. 2026',
           estimatedDate: '05 Déc. 2026',
           partnerName: 'BRIDGE CARGO',
+          backgroundImageAsset: 'assets/images/trotin.jpg',
         ),
         ColisEntry(
           id: 'col-6',
@@ -141,6 +146,7 @@ class _HomePageState extends State<HomePage> {
           departureDate: '20 Nov. 2026',
           estimatedDate: '03 Déc. 2026',
           partnerName: 'BRIDGE CARGO',
+          backgroundImageAsset: 'assets/images/bag.png',
         ),
         ColisEntry(
           id: 'col-7',
@@ -154,6 +160,7 @@ class _HomePageState extends State<HomePage> {
           departureDate: '20 Nov. 2026',
           estimatedDate: '07 Déc. 2026',
           partnerName: 'BRIDGE CARGO',
+          backgroundImageAsset: 'assets/images/trotin.jpg',
         ),
       ],
     ),
@@ -212,87 +219,21 @@ class _HomePageState extends State<HomePage> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Fixed top greeting, summary card & search bar
+              // Fixed top gauge & search bar
               SafeArea(
                 bottom: false,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Hi !,',
-                            style: AppTypography.bigTitle(
-                              fontSize: 26,
-                              color: AppColors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            'Ne perd aucun article lors\nde la récupération chez ton transitaire.',
-                            style: AppTypography.textBase(
-                              fontSize: 14,
-                              height: 1.4,
-                              color: AppColors.white.withValues(alpha: 0.85),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Green-yellow card wrapping 130 Articles summary
-                    Container(
-                      width: double.infinity,
-                      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                      padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-                      decoration: BoxDecoration(
-                        color: AppColors.greenYellow,
-                        borderRadius: BorderRadius.circular(48),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: const Icon(
-                              Icons.inventory_2_outlined,
-                              color: AppColors.black,
-                              size: 24,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '130 Articles',
-                                  style: AppTypography.bigTitle(
-                                    fontSize: 22,
-                                    color: AppColors.black,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Non récupérés',
-                                  style: AppTypography.textBase(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w500,
-                                    color: AppColors.error,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                    // Dual-arc animated gauge for 130 / 350 unrecovered articles
+                    const Padding(
+                      padding: EdgeInsets.only(top: 14, bottom: 6),
+                      child: Center(
+                        child: ArticleGauge(
+                          value: 130,
+                          maxValue: 350,
+                          subtitle: 'Articles non récupérés',
+                        ),
                       ),
                     ),
 
