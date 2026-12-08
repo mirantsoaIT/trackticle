@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
-import 'features/home/presentation/pages/home_page.dart';
+import 'features/splash/presentation/pages/splash_page.dart';
 
 /// Root widget for the Trackticle application.
 class TrackticleApp extends StatelessWidget {
@@ -12,7 +12,7 @@ class TrackticleApp extends StatelessWidget {
       title: 'Trackticle',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const HomePage(),
+      home: const SplashPage(),
     );
   }
 }

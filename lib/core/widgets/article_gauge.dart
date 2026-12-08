@@ -33,6 +33,8 @@ class _ArticleGaugeState extends State<ArticleGauge>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _animation;
+  Animation<double>? _routeAnimation;
+  bool _started = false;
 
   @override
   void initState() {
@@ -45,12 +47,32 @@ class _ArticleGaugeState extends State<ArticleGauge>
       parent: _controller,
       curve: widget.curve,
     );
+  }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _controller.forward(from: 0);
-      }
-    });
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+
+    final routeAnim = ModalRoute.of(context)?.animation;
+    if (routeAnim == null || routeAnim.status == AnimationStatus.completed) {
+      _started = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _controller.forward(from: 0);
+      });
+    } else if (_routeAnimation != routeAnim) {
+      _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
+      _routeAnimation = routeAnim;
+      _routeAnimation!.addStatusListener(_onRouteAnimationStatus);
+    }
+  }
+
+  void _onRouteAnimationStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed && !_started && mounted) {
+      _started = true;
+      _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
+      _controller.forward(from: 0);
+    }
   }
 
   @override
@@ -64,6 +86,7 @@ class _ArticleGaugeState extends State<ArticleGauge>
 
   @override
   void dispose() {
+    _routeAnimation?.removeStatusListener(_onRouteAnimationStatus);
     _controller.dispose();
     super.dispose();
   }

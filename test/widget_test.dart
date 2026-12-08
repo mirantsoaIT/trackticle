@@ -5,10 +5,11 @@ import 'package:trackticle/core/widgets/widgets.dart';
 
 void main() {
   testWidgets(
-      'Trackticle HomePage opens transitaire colis page without bottom nav',
+      'Trackticle SplashPage transitions to HomePage and opens transitaire colis',
       (tester) async {
     await tester.pumpWidget(const TrackticleApp());
-    await tester.pumpAndSettle();
+    // Wait for Lottie + typing + upward wave transition + HomePage gauge
+    await tester.pumpAndSettle(const Duration(seconds: 5));
 
     expect(find.byType(ArticleGauge), findsOneWidget);
     expect(find.text('130'), findsOneWidget);
