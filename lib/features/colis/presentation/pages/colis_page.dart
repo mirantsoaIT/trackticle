@@ -86,7 +86,7 @@ class _ColisPageState extends State<ColisPage> {
     final items = _filteredItems;
 
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: const Color(0xFF2C3930),
       body: Stack(
         children: [
           // Transitaire background image in upper section
@@ -162,10 +162,10 @@ class _ColisPageState extends State<ColisPage> {
                           vertical: 16,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.white.withValues(alpha: 0.58),
+                          color: AppColors.black.withValues(alpha: 0.45),
                           borderRadius: BorderRadius.circular(24),
                           border: Border.all(
-                            color: AppColors.white.withValues(alpha: 0.8),
+                            color: AppColors.white.withValues(alpha: 0.22),
                             width: 1.2,
                           ),
                         ),
@@ -179,7 +179,7 @@ class _ColisPageState extends State<ColisPage> {
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.bigTitle(
                                 fontSize: 24,
-                                color: AppColors.black,
+                                color: AppColors.white,
                                 letterSpacing: 0.8,
                               ),
                             ),
@@ -189,7 +189,7 @@ class _ColisPageState extends State<ColisPage> {
                               style: AppTypography.textBase(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.black.withValues(alpha: 0.72),
+                                color: AppColors.greenYellow,
                               ),
                             ),
                           ],

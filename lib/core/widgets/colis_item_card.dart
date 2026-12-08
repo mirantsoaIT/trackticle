@@ -231,7 +231,7 @@ class _ExpandedColisDetails extends StatelessWidget {
             referenceId,
             textAlign: TextAlign.center,
             style: AppTypography.bigTitle(
-              fontSize: 18,
+              fontSize: 14,
               color: AppColors.white,
             ),
           ),
