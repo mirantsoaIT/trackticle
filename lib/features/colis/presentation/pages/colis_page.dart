@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -43,10 +44,12 @@ class ColisPage extends StatefulWidget {
     super.key,
     required this.transitaireName,
     required this.items,
+    this.transitaireImageAsset,
   });
 
   final String transitaireName;
   final List<ColisEntry> items;
+  final String? transitaireImageAsset;
 
   @override
   State<ColisPage> createState() => _ColisPageState();
@@ -84,7 +87,37 @@ class _ColisPageState extends State<ColisPage> {
       backgroundColor: AppColors.white,
       body: Stack(
         children: [
-          // White upper section with top bar & centered forwarder title
+          // Transitaire background image in upper section
+          if (widget.transitaireImageAsset != null)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: MediaQuery.sizeOf(context).height * 0.48,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    widget.transitaireImageAsset!,
+                    fit: BoxFit.cover,
+                  ),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          AppColors.black.withValues(alpha: 0.28),
+                          AppColors.black.withValues(alpha: 0.42),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          // Upper section with top bar & centered forwarder title
           SafeArea(
             bottom: false,
             child: Column(
@@ -117,29 +150,50 @@ class _ColisPageState extends State<ColisPage> {
                 const SizedBox(height: 52),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Column(
-                    children: [
-                      Text(
-                        widget.transitaireName.toUpperCase(),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bigTitle(
-                          fontSize: 24,
-                          color: AppColors.black,
-                          letterSpacing: 0.8,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 28,
+                          vertical: 16,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.white.withValues(alpha: 0.58),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: AppColors.white.withValues(alpha: 0.8),
+                            width: 1.2,
+                          ),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              widget.transitaireName.toUpperCase(),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.bigTitle(
+                                fontSize: 24,
+                                color: AppColors.black,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              '${items.length} colis',
+                              style: AppTypography.textBase(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.black.withValues(alpha: 0.72),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${items.length} colis',
-                        style: AppTypography.textBase(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.black.withValues(alpha: 0.62),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ],

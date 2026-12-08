@@ -8,7 +8,8 @@ import 'icon_button.dart';
 class ArticleTrackingCard extends StatelessWidget {
   const ArticleTrackingCard({
     super.key,
-    required this.icon,
+    this.icon = Icons.inventory_2_outlined,
+    this.logoAsset,
     required this.title,
     required this.subtitle,
     required this.bottomLeftLabel,
@@ -22,6 +23,7 @@ class ArticleTrackingCard extends StatelessWidget {
   });
 
   final IconData icon;
+  final String? logoAsset;
   final String title;
   final String subtitle;
   final String bottomLeftLabel;
@@ -66,15 +68,23 @@ class ArticleTrackingCard extends StatelessWidget {
                       Container(
                         width: 44,
                         height: 44,
-                        decoration: const BoxDecoration(
-                          color: AppColors.black,
+                        decoration: BoxDecoration(
+                          color: logoAsset != null
+                              ? AppColors.white
+                              : AppColors.black,
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
-                          icon,
-                          color: AppColors.white,
-                          size: 22,
-                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: logoAsset != null
+                            ? Image.asset(
+                                logoAsset!,
+                                fit: BoxFit.cover,
+                              )
+                            : Icon(
+                                icon,
+                                color: AppColors.white,
+                                size: 22,
+                              ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(

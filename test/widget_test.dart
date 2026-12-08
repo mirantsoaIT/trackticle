@@ -15,7 +15,7 @@ void main() {
     expect(find.text('Articles non récupérés'), findsOneWidget);
     expect(find.text('Vos transitaires avec vos colis'), findsOneWidget);
     expect(find.byType(AppInput), findsOneWidget);
-    expect(find.byType(ArticleTrackingCard), findsNWidgets(2));
+    expect(find.byType(ArticleTrackingCard), findsNWidgets(4));
     expect(find.byType(AppBottomNavBar), findsOneWidget);
 
     // Nav bar has 3 tabs (Accueil, Transit, Profil) - no Colis tab

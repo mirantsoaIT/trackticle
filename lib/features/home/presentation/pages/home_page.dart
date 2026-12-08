@@ -7,19 +7,23 @@ import '../../../colis/presentation/pages/colis_page.dart';
 class _TransitaireSummary {
   const _TransitaireSummary({
     required this.icon,
+    required this.logoAsset,
     required this.name,
     required this.location,
     required this.unrecoveredCount,
     required this.departureDate,
+    required this.imageAsset,
     required this.chartPoints,
     required this.colis,
   });
 
   final IconData icon;
+  final String logoAsset;
   final String name;
   final String location;
   final String unrecoveredCount;
   final String departureDate;
+  final String imageAsset;
   final List<double> chartPoints;
   final List<ColisEntry> colis;
 }
@@ -48,10 +52,12 @@ class _HomePageState extends State<HomePage> {
   static const List<_TransitaireSummary> _transitaires = [
     _TransitaireSummary(
       icon: Icons.inventory_2_outlined,
+      logoAsset: 'assets/images/logo-cmada.png',
       name: 'COM MADA',
       location: 'Ampefiloha, Tana',
       unrecoveredCount: '60',
       departureDate: '20 Nov. 2026',
+      imageAsset: 'assets/images/commada.jpeg',
       chartPoints: [0.30, 0.22, 0.45, 0.38, 0.82, 0.52, 0.68, 0.28, 0.40],
       colis: [
         ColisEntry(
@@ -114,10 +120,12 @@ class _HomePageState extends State<HomePage> {
     ),
     _TransitaireSummary(
       icon: Icons.warehouse_outlined,
+      logoAsset: 'assets/images/logo-bcargo.png',
       name: 'BRIDGE CARGO',
       location: 'Ambodivona, Tana',
       unrecoveredCount: '10',
       departureDate: '20 Nov. 2026',
+      imageAsset: 'assets/images/bridgecargo.jpeg',
       chartPoints: [0.20, 0.40, 0.32, 0.58, 0.48, 0.76, 0.44, 0.62, 0.35],
       colis: [
         ColisEntry(
@@ -164,6 +172,100 @@ class _HomePageState extends State<HomePage> {
         ),
       ],
     ),
+    _TransitaireSummary(
+      icon: Icons.local_shipping_outlined,
+      logoAsset: 'assets/images/logo-Tpacking.png',
+      name: 'TRUST PACKING',
+      location: 'Ankorondrano, Tana',
+      unrecoveredCount: '35',
+      departureDate: '22 Nov. 2026',
+      imageAsset: 'assets/images/trustpacking.jpeg',
+      chartPoints: [0.25, 0.50, 0.38, 0.72, 0.45, 0.64, 0.55, 0.80, 0.48],
+      colis: [
+        ColisEntry(
+          id: 'col-8',
+          icon: Icons.shopping_bag_outlined,
+          title: 'Sacs & Maroquinerie',
+          subtitle: 'TP-5101 • 15 pièces',
+          referenceId: 'TP-5101',
+          statusLabel: 'À récupérer',
+          fromAddress: 'Guangzhou Market\nBaiyun District,\nChine',
+          toAddress: 'Trust Packing Entrepôt\nAnkorondrano,\nAntananarivo',
+          departureDate: '22 Nov. 2026',
+          estimatedDate: '05 Déc. 2026',
+          partnerName: 'TRUST PACKING',
+          backgroundImageAsset: 'assets/images/bag.png',
+        ),
+        ColisEntry(
+          id: 'col-9',
+          icon: Icons.electric_scooter_outlined,
+          title: 'Trottinettes & Pièces',
+          subtitle: 'TP-5102 • 12 pièces',
+          referenceId: 'TP-5102',
+          statusLabel: 'En transit',
+          fromAddress: 'Yongkang Hub\nZhejiang,\nChine',
+          toAddress: 'Trust Packing Entrepôt\nAnkorondrano,\nAntananarivo',
+          departureDate: '22 Nov. 2026',
+          estimatedDate: '09 Déc. 2026',
+          partnerName: 'TRUST PACKING',
+          backgroundImageAsset: 'assets/images/trotin.jpg',
+        ),
+        ColisEntry(
+          id: 'col-10',
+          icon: Icons.watch_outlined,
+          title: 'Montres & Accessoires',
+          subtitle: 'TP-5103 • 8 pièces',
+          referenceId: 'TP-5103',
+          statusLabel: 'En attente',
+          fromAddress: 'Shenzhen Logistics\nNanshan,\nChine',
+          toAddress: 'Trust Packing Entrepôt\nAnkorondrano,\nAntananarivo',
+          departureDate: '22 Nov. 2026',
+          estimatedDate: '10 Déc. 2026',
+          partnerName: 'TRUST PACKING',
+          backgroundImageAsset: 'assets/images/bag.png',
+        ),
+      ],
+    ),
+    _TransitaireSummary(
+      icon: Icons.flight_takeoff_outlined,
+      logoAsset: 'assets/images/logo-zipgo.png',
+      name: 'ZIPGO',
+      location: 'Analakely, Tana',
+      unrecoveredCount: '25',
+      departureDate: '24 Nov. 2026',
+      imageAsset: 'assets/images/zipgo.jpeg',
+      chartPoints: [0.35, 0.28, 0.60, 0.42, 0.68, 0.50, 0.74, 0.58, 0.65],
+      colis: [
+        ColisEntry(
+          id: 'col-11',
+          icon: Icons.laptop_mac_outlined,
+          title: 'Matériel Informatique',
+          subtitle: 'ZG-7201 • 10 cartons',
+          referenceId: 'ZG-7201',
+          statusLabel: 'À récupérer',
+          fromAddress: 'Shenzhen Air Cargo\nBaoan Terminal,\nChine',
+          toAddress: 'ZipGo Point Relais\nAnalakely,\nAntananarivo',
+          departureDate: '24 Nov. 2026',
+          estimatedDate: '04 Déc. 2026',
+          partnerName: 'ZIPGO',
+          backgroundImageAsset: 'assets/images/bag.png',
+        ),
+        ColisEntry(
+          id: 'col-12',
+          icon: Icons.pedal_bike_outlined,
+          title: 'Mobilité Urbaine',
+          subtitle: 'ZG-7202 • 15 pièces',
+          referenceId: 'ZG-7202',
+          statusLabel: 'En transit',
+          fromAddress: 'Ningbo Freight\nZhejiang,\nChine',
+          toAddress: 'ZipGo Point Relais\nAnalakely,\nAntananarivo',
+          departureDate: '24 Nov. 2026',
+          estimatedDate: '08 Déc. 2026',
+          partnerName: 'ZIPGO',
+          backgroundImageAsset: 'assets/images/trotin.jpg',
+        ),
+      ],
+    ),
   ];
 
   @override
@@ -191,6 +293,7 @@ class _HomePageState extends State<HomePage> {
         builder: (_) => ColisPage(
           transitaireName: transitaire.name,
           items: transitaire.colis,
+          transitaireImageAsset: transitaire.imageAsset,
         ),
       ),
     );
@@ -288,6 +391,7 @@ class _HomePageState extends State<HomePage> {
                               if (i > 0) const SizedBox(height: 20),
                               ArticleTrackingCard(
                                 icon: visibleTransitaires[i].icon,
+                                logoAsset: visibleTransitaires[i].logoAsset,
                                 title: visibleTransitaires[i].name,
                                 subtitle: visibleTransitaires[i].location,
                                 bottomLeftLabel: 'Colis non récupérés',
@@ -302,21 +406,21 @@ class _HomePageState extends State<HomePage> {
                                 ),
                               ),
                             ],
-                            if (visibleTransitaires.length <= 2) ...[
-                              const SizedBox(height: 65),
-                              Center(
-                                child: Text(
-                                  'Il ne reste que deux transitaires\nqui stockent encore vos colis.',
-                                  textAlign: TextAlign.center,
-                                  style: AppTypography.bigTitle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w500,
-                                    color:
-                                        AppColors.grey3.withValues(alpha: 0.35),
-                                  ),
-                                ),
-                              ),
-                            ],
+                            // if (visibleTransitaires.length <= 2) ...[
+                            //   const SizedBox(height: 65),
+                            //   Center(
+                            //     child: Text(
+                            //       'Il ne reste que deux transitaires\nqui stockent encore vos colis.',
+                            //       textAlign: TextAlign.center,
+                            //       style: AppTypography.bigTitle(
+                            //         fontSize: 18,
+                            //         fontWeight: FontWeight.w500,
+                            //         color:
+                            //             AppColors.grey3.withValues(alpha: 0.35),
+                            //       ),
+                            //     ),
+                            //   ),
+                            // ],
                           ],
                         ),
                       ),
