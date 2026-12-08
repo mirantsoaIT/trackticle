@@ -23,6 +23,7 @@ class ColisItemCard extends StatelessWidget {
     this.backgroundColor = AppColors.grey2,
     this.backgroundImageAsset,
     this.backgroundImageOpacity = 0.22,
+    this.partnerLogoAsset,
   });
 
   final String title;
@@ -40,6 +41,7 @@ class ColisItemCard extends StatelessWidget {
   final Color backgroundColor;
   final String? backgroundImageAsset;
   final double backgroundImageOpacity;
+  final String? partnerLogoAsset;
 
   static const Duration _animDuration = Duration(milliseconds: 340);
   static const Curve _animCurve = Curves.easeOutCubic;
@@ -124,6 +126,7 @@ class ColisItemCard extends StatelessWidget {
                             departureDate: departureDate,
                             estimatedDate: estimatedDate,
                             partnerName: partnerName,
+                            partnerLogoAsset: partnerLogoAsset,
                             onMessageTap: onMessageTap,
                             onCallTap: onCallTap,
                           )
@@ -148,6 +151,7 @@ class _ExpandedColisDetails extends StatelessWidget {
     required this.departureDate,
     required this.estimatedDate,
     required this.partnerName,
+    this.partnerLogoAsset,
     this.onMessageTap,
     this.onCallTap,
   });
@@ -159,6 +163,7 @@ class _ExpandedColisDetails extends StatelessWidget {
   final String departureDate;
   final String estimatedDate;
   final String partnerName;
+  final String? partnerLogoAsset;
   final VoidCallback? onMessageTap;
   final VoidCallback? onCallTap;
 
@@ -289,17 +294,25 @@ class _ExpandedColisDetails extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.blackGreen,
+                  color: partnerLogoAsset != null
+                      ? AppColors.white
+                      : AppColors.blackGreen,
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: AppColors.greenYellow.withValues(alpha: 0.6),
                   ),
                 ),
-                child: const Icon(
-                  Icons.warehouse_outlined,
-                  size: 20,
-                  color: AppColors.greenYellow,
-                ),
+                clipBehavior: Clip.antiAlias,
+                child: partnerLogoAsset != null
+                    ? Image.asset(
+                        partnerLogoAsset!,
+                        fit: BoxFit.cover,
+                      )
+                    : const Icon(
+                        Icons.warehouse_outlined,
+                        size: 20,
+                        color: AppColors.greenYellow,
+                      ),
               ),
               const SizedBox(width: 12),
               Expanded(

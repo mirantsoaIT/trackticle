@@ -294,6 +294,7 @@ class _HomePageState extends State<HomePage> {
           transitaireName: transitaire.name,
           items: transitaire.colis,
           transitaireImageAsset: transitaire.imageAsset,
+          transitaireLogoAsset: transitaire.logoAsset,
         ),
       ),
     );

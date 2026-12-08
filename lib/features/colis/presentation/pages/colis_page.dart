@@ -45,11 +45,13 @@ class ColisPage extends StatefulWidget {
     required this.transitaireName,
     required this.items,
     this.transitaireImageAsset,
+    this.transitaireLogoAsset,
   });
 
   final String transitaireName;
   final List<ColisEntry> items;
   final String? transitaireImageAsset;
+  final String? transitaireLogoAsset;
 
   @override
   State<ColisPage> createState() => _ColisPageState();
@@ -287,6 +289,8 @@ class _ColisPageState extends State<ColisPage> {
                                       departureDate: item.departureDate,
                                       estimatedDate: item.estimatedDate,
                                       partnerName: item.partnerName,
+                                      partnerLogoAsset:
+                                          widget.transitaireLogoAsset,
                                       backgroundImageAsset:
                                           item.backgroundImageAsset,
                                       isExpanded: item.id == _expandedId,
