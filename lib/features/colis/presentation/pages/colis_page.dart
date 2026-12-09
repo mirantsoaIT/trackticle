@@ -59,12 +59,16 @@ class ColisPage extends StatefulWidget {
 
 class _ColisPageState extends State<ColisPage> {
   final TextEditingController _searchController = TextEditingController();
+  final ValueNotifier<double?> _sheetExtentNotifier = ValueNotifier<double?>(
+    null,
+  );
   String _searchQuery = '';
   String? _expandedId;
 
   @override
   void dispose() {
     _searchController.dispose();
+    _sheetExtentNotifier.dispose();
     super.dispose();
   }
 
@@ -87,132 +91,197 @@ class _ColisPageState extends State<ColisPage> {
 
     return Scaffold(
       backgroundColor: const Color(0xFF2C3930),
-      body: Stack(
-        children: [
-          // Transitaire background image in upper section
-          if (widget.transitaireImageAsset != null)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: MediaQuery.sizeOf(context).height * 0.48,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(
-                    widget.transitaireImageAsset!,
-                    fit: BoxFit.cover,
-                  ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          AppColors.black.withValues(alpha: 0.28),
-                          AppColors.black.withValues(alpha: 0.42),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final upperMaxHeight = constraints.maxHeight * 0.32;
+              const collapsedUpperHeight = 76.0;
+              const gap = 12.0;
+              final initialSize =
+                  ((constraints.maxHeight - upperMaxHeight - gap) /
+                          constraints.maxHeight)
+                      .clamp(0.50, 0.90);
+              final maxSize =
+                  ((constraints.maxHeight - collapsedUpperHeight - gap) /
+                          constraints.maxHeight)
+                      .clamp(initialSize, 0.96);
 
-          // Upper section with top bar & centered forwarder title
-          SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      AppIconButton.back(
-                        onTap: () => Navigator.of(context).pop(),
-                      ),
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: AppColors.surface,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.border),
-                        ),
-                        child: const Icon(
-                          Icons.tune_rounded,
-                          size: 18,
-                          color: AppColors.black,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 52),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 28,
-                          vertical: 16,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.black.withValues(alpha: 0.45),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: AppColors.white.withValues(alpha: 0.22),
-                            width: 1.2,
+              return Stack(
+                children: [
+                  // Upper rounded envelope that shrinks down to the back-button row on scroll
+                  ValueListenableBuilder<double?>(
+                    valueListenable: _sheetExtentNotifier,
+                    builder: (context, extent, _) {
+                      final currentExtent = extent ?? initialSize;
+                      final currentUpperHeight =
+                          (constraints.maxHeight * (1.0 - currentExtent) - gap)
+                              .clamp(collapsedUpperHeight, upperMaxHeight);
+                      final collapseProgress = upperMaxHeight >
+                              collapsedUpperHeight
+                          ? ((upperMaxHeight - currentUpperHeight) /
+                                  (upperMaxHeight - collapsedUpperHeight))
+                              .clamp(0.0, 1.0)
+                          : 1.0;
+                      final cardOpacity =
+                          (1.0 - collapseProgress * 2.2).clamp(0.0, 1.0);
+
+                      return Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: currentUpperHeight,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: AppColors.blackGreen,
+                            borderRadius: BorderRadius.circular(36),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              if (widget.transitaireImageAsset != null)
+                                Image.asset(
+                                  widget.transitaireImageAsset!,
+                                  fit: BoxFit.cover,
+                                ),
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      AppColors.black.withValues(alpha: 0.28),
+                                      AppColors.black.withValues(alpha: 0.44),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              // Pinned top row (back button + filter icon)
+                              Positioned(
+                                top: 16,
+                                left: 16,
+                                right: 16,
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    AppIconButton.back(
+                                      onTap: () => Navigator.of(context).pop(),
+                                    ),
+                                    Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.surface,
+                                        shape: BoxShape.circle,
+                                        border:
+                                            Border.all(color: AppColors.border),
+                                      ),
+                                      child: const Icon(
+                                        Icons.tune_rounded,
+                                        size: 18,
+                                        color: AppColors.black,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              // Glassmorphism card fades out smoothly as upper envelope shrinks
+                              if (cardOpacity > 0.01)
+                                Positioned(
+                                  top: 72,
+                                  left: 28,
+                                  right: 28,
+                                  bottom: 16,
+                                  child: Center(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Opacity(
+                                        opacity: cardOpacity,
+                                        child: ClipRRect(
+                                          borderRadius:
+                                              BorderRadius.circular(24),
+                                          child: BackdropFilter(
+                                            filter: ImageFilter.blur(
+                                              sigmaX: 14,
+                                              sigmaY: 14,
+                                            ),
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 28,
+                                                vertical: 16,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.black
+                                                    .withValues(alpha: 0.45),
+                                                borderRadius:
+                                                    BorderRadius.circular(24),
+                                                border: Border.all(
+                                                  color: AppColors.white
+                                                      .withValues(alpha: 0.22),
+                                                  width: 1.2,
+                                                ),
+                                              ),
+                                              child: Column(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Text(
+                                                    widget.transitaireName
+                                                        .toUpperCase(),
+                                                    textAlign: TextAlign.center,
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style:
+                                                        AppTypography.bigTitle(
+                                                      fontSize: 24,
+                                                      color: AppColors.white,
+                                                      letterSpacing: 0.8,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 6),
+                                                  Text(
+                                                    '${items.length} colis',
+                                                    style:
+                                                        AppTypography.textBase(
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color:
+                                                          AppColors.greenYellow,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              widget.transitaireName.toUpperCase(),
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.bigTitle(
-                                fontSize: 24,
-                                color: AppColors.white,
-                                letterSpacing: 0.8,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              '${items.length} colis',
-                              style: AppTypography.textBase(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.greenYellow,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
-                ),
-              ],
-            ),
-          ),
 
-          // Expandable dark bottom envelope inset inside the page
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-              child: DraggableScrollableSheet(
-                initialChildSize: 0.64,
-                minChildSize: 0.58,
-                maxChildSize: 0.90,
-                snap: true,
-                builder: (context, scrollController) {
+                  // Expandable dark bottom envelope (constant 12px gap below upper envelope)
+                  NotificationListener<DraggableScrollableNotification>(
+                    onNotification: (notification) {
+                      _sheetExtentNotifier.value = notification.extent;
+                      return false;
+                    },
+                    child: DraggableScrollableSheet(
+                      initialChildSize: initialSize,
+                      minChildSize: initialSize,
+                      maxChildSize: maxSize,
+                      snap: true,
+                      builder: (context, scrollController) {
                   return Container(
                     decoration: BoxDecoration(
                       color: AppColors.blackGreen,
@@ -280,25 +349,29 @@ class _ColisPageState extends State<ColisPage> {
                                       const SizedBox(height: 12),
                                   itemBuilder: (context, index) {
                                     final item = items[index];
-                                    return ColisItemCard(
-                                      title: item.referenceId,
-                                      referenceId: item.referenceId,
-                                      statusLabel: item.statusLabel,
-                                      fromAddress: item.fromAddress,
-                                      toAddress: item.toAddress,
-                                      departureDate: item.departureDate,
-                                      estimatedDate: item.estimatedDate,
-                                      partnerName: item.partnerName,
-                                      partnerLogoAsset:
-                                          widget.transitaireLogoAsset,
-                                      backgroundImageAsset:
-                                          item.backgroundImageAsset,
-                                      isExpanded: item.id == _expandedId,
-                                      onTap: () => setState(() {
-                                        _expandedId = _expandedId == item.id
-                                            ? null
-                                            : item.id;
-                                      }),
+                                    return FadeUpItem(
+                                      key: ValueKey(item.id),
+                                      index: index,
+                                      child: ColisItemCard(
+                                        title: item.referenceId,
+                                        referenceId: item.referenceId,
+                                        statusLabel: item.statusLabel,
+                                        fromAddress: item.fromAddress,
+                                        toAddress: item.toAddress,
+                                        departureDate: item.departureDate,
+                                        estimatedDate: item.estimatedDate,
+                                        partnerName: item.partnerName,
+                                        partnerLogoAsset:
+                                            widget.transitaireLogoAsset,
+                                        backgroundImageAsset:
+                                            item.backgroundImageAsset,
+                                        isExpanded: item.id == _expandedId,
+                                        onTap: () => setState(() {
+                                          _expandedId = _expandedId == item.id
+                                              ? null
+                                              : item.id;
+                                        }),
+                                      ),
                                     );
                                   },
                                 ),
@@ -335,10 +408,13 @@ class _ColisPageState extends State<ColisPage> {
                     ),
                   );
                 },
-              ),
-            ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
-        ],
+        ),
       ),
     );
   }

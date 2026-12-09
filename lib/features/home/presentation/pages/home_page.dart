@@ -289,13 +289,30 @@ class _HomePageState extends State<HomePage> {
 
   void _openTransitaireColis(_TransitaireSummary transitaire) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ColisPage(
+      PageRouteBuilder<void>(
+        transitionDuration: const Duration(milliseconds: 200),
+        reverseTransitionDuration: const Duration(milliseconds: 150),
+        pageBuilder: (context, animation, secondaryAnimation) => ColisPage(
           transitaireName: transitaire.name,
           items: transitaire.colis,
           transitaireImageAsset: transitaire.imageAsset,
           transitaireLogoAsset: transitaire.logoAsset,
         ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          final offsetAnimation = Tween<Offset>(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).animate(
+            CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+            ),
+          );
+          return SlideTransition(
+            position: offsetAnimation,
+            child: child,
+          );
+        },
       ),
     );
   }
@@ -390,20 +407,26 @@ class _HomePageState extends State<HomePage> {
                                 i < visibleTransitaires.length;
                                 i++) ...[
                               if (i > 0) const SizedBox(height: 20),
-                              ArticleTrackingCard(
-                                icon: visibleTransitaires[i].icon,
-                                logoAsset: visibleTransitaires[i].logoAsset,
-                                title: visibleTransitaires[i].name,
-                                subtitle: visibleTransitaires[i].location,
-                                bottomLeftLabel: 'Colis non récupérés',
-                                bottomLeftValue:
-                                    visibleTransitaires[i].unrecoveredCount,
-                                bottomRightLabel: 'Départ chine, à partir du',
-                                bottomRightValue:
-                                    visibleTransitaires[i].departureDate,
-                                chartPoints: visibleTransitaires[i].chartPoints,
-                                onTap: () => _openTransitaireColis(
-                                  visibleTransitaires[i],
+                              FadeUpItem(
+                                key: ValueKey(visibleTransitaires[i].name),
+                                index: i,
+                                bottomInset: 92,
+                                child: ArticleTrackingCard(
+                                  icon: visibleTransitaires[i].icon,
+                                  logoAsset: visibleTransitaires[i].logoAsset,
+                                  title: visibleTransitaires[i].name,
+                                  subtitle: visibleTransitaires[i].location,
+                                  bottomLeftLabel: 'Colis non récupérés',
+                                  bottomLeftValue:
+                                      visibleTransitaires[i].unrecoveredCount,
+                                  bottomRightLabel: 'Départ chine, à partir du',
+                                  bottomRightValue:
+                                      visibleTransitaires[i].departureDate,
+                                  chartPoints:
+                                      visibleTransitaires[i].chartPoints,
+                                  onTap: () => _openTransitaireColis(
+                                    visibleTransitaires[i],
+                                  ),
                                 ),
                               ),
                             ],

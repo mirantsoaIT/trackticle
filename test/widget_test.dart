@@ -17,6 +17,23 @@ void main() {
     expect(find.text('Vos transitaires avec vos colis'), findsOneWidget);
     expect(find.byType(AppInput), findsOneWidget);
     expect(find.byType(ArticleTrackingCard), findsNWidgets(4));
+
+    // Search for a specific forwarder and clear via "x" button
+    await tester.enterText(find.byType(AppInput), 'ZIPGO');
+    await tester.pumpAndSettle();
+    expect(find.byType(ArticleTrackingCard), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(ArticleTrackingCard),
+        matching: find.text('ZIPGO'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(ArticleTrackingCard), findsNWidgets(4));
+    expect(find.text('COM MADA'), findsOneWidget);
     expect(find.byType(AppBottomNavBar), findsOneWidget);
 
     // Nav bar has 3 tabs (Accueil, Transit, Profil) - no Colis tab
@@ -37,8 +54,8 @@ void main() {
     await tester.tap(find.text('COL-8421'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Référence colis'), findsOneWidget);
-    expect(find.text('COL-8421'), findsNWidgets(2));
+    expect(find.text('Origine'), findsOneWidget);
+    expect(find.text('Destination'), findsOneWidget);
 
     // Tap back button to return to HomePage
     await tester.tap(find.byIcon(Icons.chevron_left));

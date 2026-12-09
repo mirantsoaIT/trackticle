@@ -1,14 +1,12 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../home/presentation/pages/home_page.dart';
 
 /// Animated splash screen:
-/// 1. Plays the bouncing Lottie logo once on [AppColors.blackGreen].
-/// 2. Types out "Trackticle" (in [AppColors.lightGrey] with green dot on 'i').
-/// 3. Transitions upward via a wave reveal into [HomePage].
+/// 1. Types out "Trackticle" (in [AppColors.lightGrey] with green dot on 'i').
+/// 2. Transitions upward via a wave reveal into [HomePage].
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
 
@@ -16,32 +14,31 @@ class SplashPage extends StatefulWidget {
   State<SplashPage> createState() => _SplashPageState();
 }
 
-class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
+class _SplashPageState extends State<SplashPage>
+    with SingleTickerProviderStateMixin {
   static const String _brandText = 'Trackticle';
 
-  late final AnimationController _lottieController;
   late final AnimationController _typingController;
   bool _navigated = false;
 
   @override
   void initState() {
     super.initState();
-    _lottieController = AnimationController(vsync: this);
     _typingController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 850),
+      duration: const Duration(milliseconds: 900),
     );
-
-    _lottieController.addStatusListener((status) {
-      if (status == AnimationStatus.completed && mounted) {
-        _typingController.forward();
-      }
-    });
 
     _typingController.addStatusListener((status) {
       if (status == AnimationStatus.completed && mounted && !_navigated) {
         _navigated = true;
         _navigateToHomeWithWave();
+      }
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _typingController.forward();
       }
     });
   }
@@ -73,7 +70,6 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    _lottieController.dispose();
     _typingController.dispose();
     super.dispose();
   }
@@ -83,41 +79,13 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
     return Scaffold(
       backgroundColor: AppColors.blackGreen,
       body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 170,
-              height: 170,
-              child: Lottie.asset(
-                'assets/lotties/trackticle_logo.json',
-                controller: _lottieController,
-                repeat: false,
-                delegates: LottieDelegates(
-                  values: [
-                    ValueDelegate.color(
-                      const ['ParcelBox', '**'],
-                      value: AppColors.lightGrey,
-                    ),
-                  ],
-                ),
-                onLoaded: (composition) {
-                  _lottieController
-                    ..duration = composition.duration
-                    ..forward();
-                },
-              ),
-            ),
-            const SizedBox(height: 16),
-            AnimatedBuilder(
-              animation: _typingController,
-              builder: (context, _) {
-                final charCount =
-                    (_typingController.value * _brandText.length).round();
-                return _TrackticleWordmark(visibleLength: charCount);
-              },
-            ),
-          ],
+        child: AnimatedBuilder(
+          animation: _typingController,
+          builder: (context, _) {
+            final charCount =
+                (_typingController.value * _brandText.length).round();
+            return _TrackticleWordmark(visibleLength: charCount);
+          },
         ),
       ),
     );

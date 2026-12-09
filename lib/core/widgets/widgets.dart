@@ -7,5 +7,6 @@ export 'article_gauge.dart';
 export 'article_tracking_card.dart';
 export 'circle_icon_button.dart';
 export 'colis_item_card.dart';
+export 'fade_up_item.dart';
 export 'icon_button.dart';
 export 'quick_actions_card.dart';
